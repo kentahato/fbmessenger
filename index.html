@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="./css/style.css">
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<title>Firebase:v9:Chatアプリ</title>
+</head>
+<body>
+<!-- コンテンツ表示画面 -->
+ <button id="modeBtn" style="position:absolute; top:0; left:0;">
+●
+</button>
+<main>
+<div class="container">
+<div class="header">
+
+    <div class="back-btn">‹</div>
+
+    <div class="badge">3</div>
+
+    <img src="imgs/face.jpg" class="header-face">
+
+    <div class="user-info">
+
+        <div class="user-name">たなかたろー</div>
+
+        <div class="user-app">Messenger</div>
+
+    </div>
+
+</div>
+<div id="output" style="overflow: auto; height: 650px; width:300px;"></div>
+
+<div class="tool-bar">
+
+    <button class="tool-btn">
+        <i class="fa-solid fa-circle-plus"></i>
+    </button>
+
+    <button class="tool-btn">
+        <i class="fa-solid fa-camera"></i>
+    </button>
+
+    <button class="tool-btn">
+        <i class="fa-regular fa-image"></i>
+    </button>
+
+    <button class="tool-btn">
+        <i class="fa-solid fa-microphone"></i>
+    </button>
+
+</div>
+
+<div class="you">
+    <textarea id="text"></textarea>
+    <button id="send">▶</button>
+    </div>
+        </div>
+    </div>
+</div>
+</main>
+
+<!-- JQuery -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<!-- JQuery -->
+
+
+<!--** 以下Firebase **-->
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+  import { getDatabase, ref, push, set, onChildAdded, remove, onChildRemoved } 
+  from "https://www.gstatic.com/firebasejs/12.14.0/firebase-database.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyC8up3Q24OR56Og2-AF08W7-KUXjF1GePE",
+    authDomain: "test01-ca7ab.firebaseapp.com",
+    projectId: "test01-ca7ab",
+    storageBucket: "test01-ca7ab.firebasestorage.app",
+    messagingSenderId: "1070474887973",
+    appId: "1:1070474887973:web:8f558f62d76e424bec50cc"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+
+  //Database選択
+    const db = getDatabase(app);
+    const dbRef = ref(db,"chat");
+
+//自分と他人を切り替え
+let Mode = "me";
+$("#modeBtn").on("click",function(){
+    if(Mode === "me"){
+        Mode = "other";
+    }else{
+        Mode = "me";
+    }
+});
+
+  //データ送信
+ $("#send").on("click",function(){
+    const msg = {
+        text: $("#text").val(),
+        user: Mode
+    } 
+    // alert(msg.uname+msg.text);
+    const newPostRef = push(dbRef);//UniqID(重複しないKEY名を作成)
+    set(newPostRef, msg);//UniqID（KEY）,OBJ変数（VAlue）
+ });
+
+//データ受信
+onChildAdded(dbRef,function(data){
+    const msg = data.val();
+    let h = "";
+    if(msg.user === "me"){
+        h = `
+        <div class="message-row me">
+            <p>${msg.text}</p>
+        </div>
+        `;
+    }else{
+        h = `
+        <div class="message-row other">
+            <img src="imgs/face.jpg" class="face">
+            <p>${msg.text}</p>
+        </div>
+        `;
+    }
+    $("#output").append(h);
+     $("#output").scrollTop($("#output")[0].scrollHeight);
+});
+</script>
+</body>
+</html>
